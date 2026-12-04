@@ -32,6 +32,21 @@
   margin-inline: auto;
 }
 
+/* On wide screens the list pages use the full page width, with the posts
+   as a grid of cards; a post itself keeps the narrow reading column. */
+@media (min-width: 60rem) {
+  .head,
+  .filter,
+  .list,
+  .empty {
+    max-width: none;
+  }
+
+  .list {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+  }
+}
+
 .kicker {
   margin-bottom: 10px;
   color: var(--ink-3);
