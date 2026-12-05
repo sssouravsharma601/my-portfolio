@@ -14,6 +14,9 @@ import {
   type Post,
   type Tag,
 } from './schema';
+import PostCard from '../components/PostCard';
+import PostCover, { TagDot } from '../components/PostCover';
+import { coverArt } from '../components/PostCover/art';
 import styles from './Blog.module.css';
 
 export const AI_NOTE = 'Researched and drafted with AI from the linked sources.';
@@ -34,25 +37,6 @@ function Tags({ tags, current }: { tags: Tag[]; current?: Tag }) {
         </li>
       ))}
     </ul>
-  );
-}
-
-function PostCard({ post, current }: { post: Post; current?: Tag }) {
-  return (
-    <li className={styles.card} data-spot>
-      <p className={`label ${styles.meta}`}>
-        <time dateTime={post.date}>{formatDate(post.date)}</time>
-        <span aria-hidden="true"> · </span>
-        <span>{post.readingMinutes} min read</span>
-      </p>
-      <h2 className={styles.cardTitle}>
-        <a href={postPath(post.slug)} className={styles.cardLink}>
-          {post.title}
-        </a>
-      </h2>
-      <p className={styles.cardText}>{post.description}</p>
-      <Tags tags={post.tags} current={current} />
-    </li>
   );
 }
 
@@ -102,6 +86,7 @@ export function ListPage({ posts, tags, tag }: ListProps) {
                   className={styles.chip}
                   aria-current={t === tag ? 'page' : undefined}
                 >
+                  <TagDot tag={t} />
                   {t}
                 </a>
               </li>
@@ -112,8 +97,15 @@ export function ListPage({ posts, tags, tag }: ListProps) {
 
       {posts.length > 0 ? (
         <ul className={styles.list}>
-          {posts.map((p) => (
-            <PostCard key={p.slug} post={p} current={tag} />
+          {posts.map((p, i) => (
+            <PostCard
+              key={p.slug}
+              post={p}
+              art={coverArt(p)}
+              heading="h2"
+              featured={i === 0}
+              footer={<Tags tags={p.tags} current={tag} />}
+            />
           ))}
         </ul>
       ) : (
@@ -159,6 +151,10 @@ export function PostPage({ post, previous, next, aiNote }: PostProps) {
           <Tags tags={post.tags} />
         </header>
 
+        <div className={styles.banner}>
+          <PostCover slug={post.slug} tags={post.tags} />
+        </div>
+
         <div className={styles.prose} dangerouslySetInnerHTML={{ __html: post.html }} />
 
         <section className={styles.sources} aria-labelledby="sources">
@@ -186,8 +182,13 @@ export function PostPage({ post, previous, next, aiNote }: PostProps) {
         <nav className={styles.pager} aria-label="More posts">
           {previous ? (
             <a href={postPath(previous.slug)} className={styles.pagerLink} rel="prev" data-spot>
-              <span className={`label ${styles.pagerLabel}`}>Previous</span>
-              <span className={styles.pagerTitle}>{previous.title}</span>
+              <span className={styles.pagerArt}>
+                <PostCover slug={previous.slug} tags={previous.tags} />
+              </span>
+              <span className={styles.pagerText}>
+                <span className={`label ${styles.pagerLabel}`}>Previous</span>
+                <span className={styles.pagerTitle}>{previous.title}</span>
+              </span>
             </a>
           ) : null}
           {next ? (
@@ -197,8 +198,13 @@ export function PostPage({ post, previous, next, aiNote }: PostProps) {
               rel="next"
               data-spot
             >
-              <span className={`label ${styles.pagerLabel}`}>Next</span>
-              <span className={styles.pagerTitle}>{next.title}</span>
+              <span className={styles.pagerArt}>
+                <PostCover slug={next.slug} tags={next.tags} />
+              </span>
+              <span className={styles.pagerText}>
+                <span className={`label ${styles.pagerLabel}`}>Next</span>
+                <span className={styles.pagerTitle}>{next.title}</span>
+              </span>
             </a>
           ) : null}
         </nav>

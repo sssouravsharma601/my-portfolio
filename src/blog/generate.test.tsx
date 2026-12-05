@@ -88,7 +88,16 @@ describe('generateBlog', () => {
     expect(meta(d, 'description')).toMatch(/^A plain-language look/);
     expect(meta(d, 'og:type')).toBe('article');
     expect(meta(d, 'og:url')).toBe(canonical);
-    expect(meta(d, 'og:image')).toBe('https://souravsharma.in/og-image.png');
+    // Its own share image, rendered from its cover and title.
+    expect(meta(d, 'og:image')).toBe('https://souravsharma.in/blog/what-trusted-types-stop/og.png');
+    expect(meta(d, 'twitter:image')).toBe(meta(d, 'og:image'));
+    expect(meta(d, 'og:image:alt')).toBe(d.querySelector('h1')?.textContent);
+    expect(out.images.map((i) => i.path)).toEqual(['blog/what-trusted-types-stop/og.png']);
+    expect(out.images[0]?.svg).toMatch(/^<svg xmlns="http:\/\/www.w3.org\/2000\/svg" width="1200"/);
+    // A wide cover banner over the post: decorative, drawn inline.
+    const banner = d.querySelector('article svg');
+    expect(banner?.getAttribute('aria-hidden')).toBe('true');
+    expect(banner?.getAttribute('focusable')).toBe('false');
     expect(meta(d, 'article:published_time')).toBe('2026-11-24');
     expect(d.querySelector('link[rel="alternate"]')?.getAttribute('href')).toBe(
       'https://souravsharma.in/blog/feed.xml',
@@ -103,6 +112,7 @@ describe('generateBlog', () => {
       publisher: { '@id': 'https://souravsharma.in/#person' },
       mainEntityOfPage: { '@id': canonical },
       url: canonical,
+      image: 'https://souravsharma.in/blog/what-trusted-types-stop/og.png',
     });
     expect(JSON.stringify(ld)).not.toMatch(/\bAI\b.*author|author.*\bAI\b/);
 
@@ -139,6 +149,18 @@ describe('generateBlog', () => {
       'Inventions',
     ]);
     expect(filter?.querySelector('[aria-current="page"]')?.textContent).toBe('All');
+    // Each tag chip carries a dot in its tag's colour; "All" has none.
+    expect(filter?.querySelectorAll('a span[aria-hidden="true"]')).toHaveLength(5);
+
+    // The newest post is featured first; every card has its generated cover.
+    const cards = [...list.querySelectorAll('main ul > li:has(h2)')];
+    expect(cards).toHaveLength(3);
+    expect(cards[0]?.textContent).toMatch(/^Latest/);
+    expect(cards[1]?.textContent).not.toMatch(/Latest/);
+    const covers = cards.map((c) => c.querySelector('svg[aria-hidden="true"]'));
+    expect(covers.every((svg) => svg?.getAttribute('focusable') === 'false')).toBe(true);
+    const ids = [...list.querySelectorAll('main svg [id]')].map((e) => e.id);
+    expect(new Set(ids).size).toBe(ids.length);
     expect(jsonLd(list)[0]?.['@graph']).toMatchObject([
       { '@type': 'Blog' },
       { '@type': 'CollectionPage' },
@@ -155,6 +177,8 @@ describe('generateBlog', () => {
     );
 
     const middle = out.doc('blog/gutenberg-and-the-cost-of-a-copy/index.html');
+    // The banner and the previous / next links each have a cover.
+    expect(middle.querySelectorAll('main svg[aria-hidden="true"]')).toHaveLength(3);
     expect(middle.querySelector('a[rel="prev"]')?.getAttribute('href')).toBe(
       '/blog/prerendering-react-without-a-framework/',
     );

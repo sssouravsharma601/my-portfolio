@@ -1,0 +1,163 @@
+/* A post as a card: cover on top, text below. The featured card (the newest
+   post on the blog's list pages) spans the grid and, on wide screens,
+   puts a larger cover beside the text. */
+
+.card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--paper-2);
+  border-radius: var(--r-card);
+  overflow: hidden;
+  /* Keeps the scaled cover inside the rounded corners in Safari. */
+  isolation: isolate;
+}
+
+.art {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--line);
+}
+
+/* A hairline where the art meets the text, softer than a border. */
+.art::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: var(--ink);
+  opacity: 0.05;
+}
+
+.cover {
+  transform-origin: 50% 60%;
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  padding: clamp(18px, 2.2vw, 24px) clamp(20px, 2.4vw, 28px) clamp(22px, 2.6vw, 30px);
+}
+
+.meta {
+  color: var(--ink-3);
+}
+
+.latest {
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
+.title {
+  font-size: clamp(1.1875rem, 1.5vw, 1.375rem);
+  line-height: 1.22;
+  letter-spacing: -0.022em;
+}
+
+/* The whole card is the title link's target; the footer (tags) sits above it. */
+.link::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: var(--r-card);
+}
+
+.link:focus-visible {
+  outline: none;
+}
+
+.card:has(.link:focus-visible) {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 3px;
+}
+
+.text {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .card {
+    transition:
+      transform 0.5s var(--ease-out),
+      box-shadow 0.5s var(--ease-out);
+  }
+
+  .cover {
+    transition: transform 0.8s var(--ease-out);
+  }
+
+  @media (hover: hover) {
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow);
+    }
+
+    .card:hover .cover {
+      transform: scale(1.045);
+    }
+  }
+}
+
+/* ── Featured ── */
+.featured {
+  grid-column: 1 / -1;
+}
+
+.featured .title {
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+}
+
+.featured .text {
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+  font-size: clamp(0.9375rem, 1.3vw, 1.0625rem);
+}
+
+@media (min-width: 60rem) {
+  .featured {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  }
+
+  .featured .art {
+    /* As tall as the text beside it, and never short of a generous cover. */
+    aspect-ratio: auto;
+    min-height: clamp(18rem, 30vw, 32rem);
+  }
+
+  .featured .art::after {
+    inset: 0 0 0 auto;
+    width: 1px;
+    height: auto;
+  }
+
+  .featured .body {
+    justify-content: center;
+    gap: 12px;
+    padding: clamp(28px, 3.6vw, 56px);
+  }
+}
+
+@media print {
+  .art {
+    display: none;
+  }
+
+  .card {
+    border: var(--rule) solid var(--line);
+    break-inside: avoid;
+  }
+}

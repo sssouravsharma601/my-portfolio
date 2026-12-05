@@ -32,9 +32,9 @@
   margin-inline: auto;
 }
 
-/* On wide screens the list pages use the full page width, with the posts
+/* From tablet width the list pages use the full page width, with the posts
    as a grid of cards; a post itself keeps the narrow reading column. */
-@media (min-width: 60rem) {
+@media (min-width: 48rem) {
   .head,
   .filter,
   .list,
@@ -43,7 +43,13 @@
   }
 
   .list {
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 72rem) {
+  .list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
@@ -91,8 +97,9 @@
 .chip {
   display: inline-flex;
   align-items: center;
+  gap: 8px;
   min-height: 32px;
-  padding-inline: 14px;
+  padding-inline: 12px 14px;
   background: var(--paper-2);
   border-radius: 999px;
   font-size: 0.8125rem;
@@ -112,55 +119,16 @@
   color: var(--paper);
 }
 
-/* ── Post cards ───────────────────────────────────────────── */
+/* "All" has no dot; it keeps the chips' rhythm with even padding. */
+.chip:not(:has(span)) {
+  padding-inline: 14px;
+}
+
+/* ── Post cards (components/PostCard) ─────────────────────── */
 .list {
   display: grid;
-  gap: clamp(10px, 1.4vw, 16px);
+  gap: clamp(14px, 1.8vw, 24px);
   margin-top: clamp(20px, 2.6vw, 28px);
-}
-
-.card {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: clamp(20px, 2.8vw, 32px);
-  background: var(--paper-2);
-  border-radius: var(--r-card);
-}
-
-.meta {
-  color: var(--ink-3);
-}
-
-.cardTitle {
-  font-size: clamp(1.1875rem, 2.1vw, 1.5rem);
-  line-height: 1.2;
-  letter-spacing: -0.022em;
-}
-
-/* The whole card is the title link's target; tags sit above it. */
-.cardLink::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  border-radius: var(--r-card);
-}
-
-.cardLink:focus-visible {
-  outline: none;
-}
-
-.card:has(.cardLink:focus-visible) {
-  outline: 2px solid var(--accent-text);
-  outline-offset: 3px;
-}
-
-.cardText {
-  max-width: 40em;
-  font-size: 0.9375rem;
-  line-height: 1.5;
-  color: var(--ink-2);
 }
 
 .tags {
@@ -169,7 +137,8 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-top: 6px;
+  margin-top: auto;
+  padding-top: 6px;
 }
 
 .tag {
@@ -208,9 +177,25 @@
 }
 
 .postHead {
-  margin-bottom: clamp(28px, 3.6vw, 40px);
-  padding-bottom: clamp(24px, 3vw, 32px);
-  border-bottom: var(--rule) solid var(--line);
+  margin-bottom: clamp(24px, 3.2vw, 36px);
+}
+
+/* The post's cover, wider than the reading column where there is room. */
+.banner {
+  --bw: min(64rem, 100vw - 2 * var(--gutter));
+
+  width: var(--bw);
+  margin: 0 calc((100% - var(--bw)) / 2) clamp(32px, 4.4vw, 56px);
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--paper-2);
+  border-radius: var(--r-card);
+}
+
+@media (min-width: 48rem) {
+  .banner {
+    aspect-ratio: 21 / 9;
+  }
 }
 
 .postTitle {
@@ -248,6 +233,7 @@
 
 .postHead .tags {
   margin-top: 16px;
+  padding-top: 0;
 }
 
 .prose {
@@ -420,16 +406,33 @@
 
 .pagerLink {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 18px 22px;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 20px 12px 12px;
   background: var(--paper-2);
   border-radius: var(--r-card);
 }
 
 .pagerNext {
   grid-column: 2;
+  flex-direction: row-reverse;
+  padding: 12px 12px 12px 20px;
   text-align: right;
+}
+
+.pagerArt {
+  flex: none;
+  width: 72px;
+  height: 72px;
+  overflow: hidden;
+  border-radius: 14px;
+}
+
+.pagerText {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
 }
 
 .pagerLabel {
@@ -455,21 +458,18 @@
 
   .pagerNext {
     grid-column: auto;
+    flex-direction: row;
+    padding: 12px 20px 12px 12px;
     text-align: left;
   }
 }
 
 @media print {
   .filter,
+  .banner,
   .pager,
   .back {
     display: none;
-  }
-
-  .card {
-    padding: 8px 0;
-    border-bottom: var(--rule) solid var(--line);
-    border-radius: 0;
   }
 
   .prose :global(pre) {

@@ -4,7 +4,7 @@
  * dist/index.html and the build manifest. The script writes the files.
  */
 import type { Manifest } from 'vite';
-import { generateBlog, type GeneratedFile } from './generate';
+import { generateBlog, type GeneratedFile, type GeneratedImage } from './generate';
 import { BLOG_ENTRY, loadBlog } from './load';
 import { addFeedLink, createShell, entryAssets } from './shell';
 
@@ -12,6 +12,8 @@ export interface PrerenderedBlog {
   publishing: boolean;
   posts: number;
   files: GeneratedFile[];
+  /** Link-preview images to rasterise. */
+  images: GeneratedImage[];
   /** <url> entries for sitemap.xml. */
   sitemap: string;
   /** Finishes the home page's HTML: the feed link, when the blog is published. */
@@ -26,14 +28,28 @@ export function prerenderBlog(indexHtml: string, manifest: Manifest): Prerendere
     );
   }
   if (!blog.config.publishing) {
-    return { publishing: false, posts: 0, files: [], sitemap: '', home: (html) => html };
+    return {
+      publishing: false,
+      posts: 0,
+      files: [],
+      images: [],
+      sitemap: '',
+      home: (html) => html,
+    };
   }
   const shell = createShell(indexHtml, entryAssets(manifest, BLOG_ENTRY));
-  const { files, sitemap } = generateBlog({
+  const { files, images, sitemap } = generateBlog({
     config: blog.config,
     posts: blog.posts,
     shell,
     buildDate: __BUILD_DATE__,
   });
-  return { publishing: true, posts: blog.posts.length, files, sitemap, home: addFeedLink };
+  return {
+    publishing: true,
+    posts: blog.posts.length,
+    files,
+    images,
+    sitemap,
+    home: addFeedLink,
+  };
 }

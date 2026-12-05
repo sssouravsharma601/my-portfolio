@@ -1,0 +1,332 @@
+/* A post's generated cover (./art.ts). The art names colour roles; these
+   classes paint them from per-tag variables, so one markup serves both
+   themes. The light values match PALETTES in art.ts (a test checks). */
+
+.cover {
+  display: block;
+  width: 100%;
+  height: 100%;
+
+  --cv-a: var(--cv-1);
+  --cv-b: var(--cv-2);
+  --cv-ink: #1e2440;
+  --cv-glass: #ffffff;
+  --cv-glass-o: 0.7;
+  --cv-paper: #ffffff;
+  --cv-paper-o: 0.94;
+  --cv-edge: #ffffff;
+}
+
+/* Half the covers lead with the tag's second hue. */
+.swap {
+  --cv-a: var(--cv-2);
+  --cv-b: var(--cv-1);
+}
+
+/* ── Palettes: a, b (the tag's hues), c (third hue), bg1 → bg2 ── */
+.ai {
+  --cv-1: #8b7cf6;
+  --cv-2: #f19ccc;
+  --cv-c: #7cc8f8;
+  --cv-bg1: #f4f1ff;
+  --cv-bg2: #fdf0f7;
+}
+
+.research {
+  --cv-1: #6a8af4;
+  --cv-2: #4fcdbd;
+  --cv-c: #b9a8fb;
+  --cv-bg1: #eef3ff;
+  --cv-bg2: #ecfbf8;
+}
+
+.frontend {
+  --cv-1: #4b8ef5;
+  --cv-2: #5ccfee;
+  --cv-c: #8de6c4;
+  --cv-bg1: #edf5ff;
+  --cv-bg2: #edfbf7;
+}
+
+.web {
+  --cv-1: #ff9466;
+  --cv-2: #f088b4;
+  --cv-c: #ffcd6e;
+  --cv-bg1: #fff4ec;
+  --cv-bg2: #fff0f5;
+}
+
+.security {
+  --cv-1: #2fbf94;
+  --cv-2: #5a9fe6;
+  --cv-c: #a6e3c2;
+  --cv-bg1: #eafaf2;
+  --cv-bg2: #edf4fd;
+}
+
+.history {
+  --cv-1: #ee9d48;
+  --cv-2: #df7666;
+  --cv-c: #f3cf94;
+  --cv-bg1: #fff7ea;
+  --cv-bg2: #fdeee9;
+}
+
+.future {
+  --cv-1: #6d78f6;
+  --cv-2: #45bfe4;
+  --cv-c: #c193f4;
+  --cv-bg1: #eef0ff;
+  --cv-bg2: #ebf8ff;
+}
+
+.inventions {
+  --cv-1: #3f7cf0;
+  --cv-2: #f0bd45;
+  --cv-c: #78bdf4;
+  --cv-bg1: #edf3fd;
+  --cv-bg2: #fdf7e8;
+}
+
+/* The second tag lends its main hue as the third colour. */
+.x-ai {
+  --cv-c: #8b7cf6;
+}
+
+.x-research {
+  --cv-c: #6a8af4;
+}
+
+.x-frontend {
+  --cv-c: #4b8ef5;
+}
+
+.x-web {
+  --cv-c: #ff9466;
+}
+
+.x-security {
+  --cv-c: #2fbf94;
+}
+
+.x-history {
+  --cv-c: #ee9d48;
+}
+
+.x-future {
+  --cv-c: #6d78f6;
+}
+
+.x-inventions {
+  --cv-c: #3f7cf0;
+}
+
+/* ── Dark: deep tinted grounds, the same hues a little deeper ── */
+:root[data-theme="dark"] .cover {
+  --cv-ink: #e4e7f7;
+  --cv-glass: #ffffff;
+  --cv-glass-o: 0.07;
+  --cv-paper: #1b1c2c;
+  --cv-paper-o: 0.92;
+  --cv-edge: rgba(255, 255, 255, 0.2);
+}
+
+:root[data-theme="dark"] .ai {
+  --cv-1: #7d6cf0;
+  --cv-2: #c45a9c;
+  --cv-c: #3d93cf;
+  --cv-bg1: #130f26;
+  --cv-bg2: #1e0e1c;
+}
+
+:root[data-theme="dark"] .research {
+  --cv-1: #5375e8;
+  --cv-2: #20a594;
+  --cv-c: #7c64da;
+  --cv-bg1: #0d1226;
+  --cv-bg2: #081a18;
+}
+
+:root[data-theme="dark"] .frontend {
+  --cv-1: #3a74e6;
+  --cv-2: #1f9cc2;
+  --cv-c: #2c9d78;
+  --cv-bg1: #0a1427;
+  --cv-bg2: #07191a;
+}
+
+:root[data-theme="dark"] .web {
+  --cv-1: #e3713f;
+  --cv-2: #c2508a;
+  --cv-c: #c99a2e;
+  --cv-bg1: #21130b;
+  --cv-bg2: #200c17;
+}
+
+:root[data-theme="dark"] .security {
+  --cv-1: #1ea47c;
+  --cv-2: #3a7fc8;
+  --cv-c: #2f8a63;
+  --cv-bg1: #081a13;
+  --cv-bg2: #0b1424;
+}
+
+:root[data-theme="dark"] .history {
+  --cv-1: #cf8434;
+  --cv-2: #bf5a4b;
+  --cv-c: #a07a3a;
+  --cv-bg1: #1e150a;
+  --cv-bg2: #1e0f0c;
+}
+
+:root[data-theme="dark"] .future {
+  --cv-1: #5e68ea;
+  --cv-2: #2a9cc4;
+  --cv-c: #9058d6;
+  --cv-bg1: #0b0d26;
+  --cv-bg2: #061925;
+}
+
+:root[data-theme="dark"] .inventions {
+  --cv-1: #3566d6;
+  --cv-2: #cc9c2a;
+  --cv-c: #3d8ad0;
+  --cv-bg1: #0a1428;
+  --cv-bg2: #1a160a;
+}
+
+:root[data-theme="dark"] .x-ai {
+  --cv-c: #7d6cf0;
+}
+
+:root[data-theme="dark"] .x-research {
+  --cv-c: #5375e8;
+}
+
+:root[data-theme="dark"] .x-frontend {
+  --cv-c: #3a74e6;
+}
+
+:root[data-theme="dark"] .x-web {
+  --cv-c: #e3713f;
+}
+
+:root[data-theme="dark"] .x-security {
+  --cv-c: #1ea47c;
+}
+
+:root[data-theme="dark"] .x-history {
+  --cv-c: #cf8434;
+}
+
+:root[data-theme="dark"] .x-future {
+  --cv-c: #5e68ea;
+}
+
+:root[data-theme="dark"] .x-inventions {
+  --cv-c: #3566d6;
+}
+
+:root[data-theme="dark"] .glow {
+  opacity: 0.6;
+}
+
+/* Translucent blocks would turn muddy on a dark ground; nearly opaque there. */
+:root[data-theme="dark"] .tint {
+  opacity: 0.85;
+}
+
+/* ── Roles ── */
+.fill-a {
+  fill: var(--cv-a);
+}
+
+.fill-b {
+  fill: var(--cv-b);
+}
+
+.fill-c {
+  fill: var(--cv-c);
+}
+
+.fill-ink {
+  fill: var(--cv-ink);
+}
+
+.fill-glass {
+  fill: var(--cv-glass);
+  fill-opacity: var(--cv-glass-o);
+}
+
+.fill-paper {
+  fill: var(--cv-paper);
+  fill-opacity: var(--cv-paper-o);
+}
+
+.fill-edge {
+  fill: var(--cv-edge);
+}
+
+.stroke-a {
+  stroke: var(--cv-a);
+}
+
+.stroke-b {
+  stroke: var(--cv-b);
+}
+
+.stroke-c {
+  stroke: var(--cv-c);
+}
+
+.stroke-ink {
+  stroke: var(--cv-ink);
+}
+
+.stroke-glass {
+  stroke: var(--cv-glass);
+  stroke-opacity: var(--cv-glass-o);
+}
+
+.stroke-paper {
+  stroke: var(--cv-paper);
+}
+
+.stroke-edge {
+  stroke: var(--cv-edge);
+}
+
+.stop-a {
+  stop-color: var(--cv-a);
+}
+
+.stop-b {
+  stop-color: var(--cv-b);
+}
+
+.stop-c {
+  stop-color: var(--cv-c);
+}
+
+.stop-bg1 {
+  stop-color: var(--cv-bg1);
+}
+
+.stop-bg2 {
+  stop-color: var(--cv-bg2);
+}
+
+@media print {
+  .cover {
+    display: none;
+  }
+}
+
+.dot {
+  display: inline-block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  background: var(--cv-1);
+  border-radius: 50%;
+}

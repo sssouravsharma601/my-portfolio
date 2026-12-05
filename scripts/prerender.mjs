@@ -4,9 +4,18 @@
 import { mkdir, readFile, writeFile, rm } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { dirname, resolve } from 'node:path';
+import { Resvg } from '@resvg/resvg-js';
 import { build } from 'vite';
 
 const root = resolve(import.meta.dirname, '..');
+// The share images' type: static instances (wght 600 and 500, Latin) of the
+// site's own Inter, from @fontsource-variable/inter's inter-latin-wght-normal
+// woff2, made with fontTools' instancer (resvg reads TrueType, not woff2).
+// SIL Open Font License, next to them. No system fonts are read, so the
+// images look the same on every machine.
+const ogFonts = ['Inter-SemiBold.ttf', 'Inter-Medium.ttf'].map((f) =>
+  resolve(import.meta.dirname, 'og-fonts', f),
+);
 const ssrDir = resolve(root, 'dist-ssr');
 const distDir = resolve(root, 'dist');
 const htmlPath = resolve(distDir, 'index.html');
@@ -48,6 +57,18 @@ for (const file of blog.files) {
   await writeFile(path, file.content);
 }
 
+for (const image of blog.images) {
+  const png = new Resvg(image.svg, {
+    font: { fontFiles: ogFonts, loadSystemFonts: false, defaultFontFamily: 'Inter' },
+    logLevel: 'error',
+  })
+    .render()
+    .asPng();
+  const path = resolve(distDir, image.path);
+  await mkdir(dirname(path), { recursive: true });
+  await writeFile(path, png);
+}
+
 if (blog.sitemap) {
   const sitemapPath = resolve(distDir, 'sitemap.xml');
   const sitemap = await readFile(sitemapPath, 'utf8');
@@ -60,6 +81,6 @@ await rm(ssrDir, { recursive: true, force: true });
 console.log(`prerendered ${(app.length / 1024).toFixed(1)} kB of HTML into dist/index.html`);
 console.log(
   blog.publishing
-    ? `blog: ${blog.posts} post(s), ${blog.files.length} file(s) written under dist/blog/`
+    ? `blog: ${blog.posts} post(s), ${blog.files.length} file(s) and ${blog.images.length} share image(s) written under dist/blog/`
     : 'blog: publishing is off in config.json; no blog pages built',
 );
