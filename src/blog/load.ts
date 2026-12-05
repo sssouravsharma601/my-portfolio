@@ -4,7 +4,8 @@
  */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { LIMITS, type BlogConfig, type BlogSite, type Post } from './schema';
+import { coverArt } from '../components/PostCover/art';
+import { LIMITS, type BlogConfig, type BlogSite, type LatestCovers, type Post } from './schema';
 import { checkPost, dubaiToday } from './validate';
 
 export const DEFAULT_CONTENT_DIR = 'content/blog';
@@ -114,4 +115,16 @@ export function blogSite(blog: Pick<Blog, 'config' | 'posts'>): BlogSite {
       tags,
     })),
   };
+}
+
+/**
+ * The covers of the home page's posts, generated here so that the browser
+ * bundle only draws them (components/PostCover/CoverSvg) and never ships the
+ * generator. Only the home page's own chunk carries them (blog/covers.ts).
+ */
+export function latestCovers(blog: Pick<Blog, 'config' | 'posts'>): LatestCovers {
+  if (!blog.config.publishing) return {};
+  return Object.fromEntries(
+    blog.posts.slice(0, LIMITS.LATEST).map(({ slug, tags }) => [slug, coverArt({ slug, tags })]),
+  );
 }

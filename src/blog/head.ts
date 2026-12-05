@@ -7,6 +7,7 @@ import {
   AUTHOR,
   BLOG_PATH,
   FEED_PATH,
+  ogImagePath,
   postPath,
   SITE_URL,
   tagPath,
@@ -60,9 +61,19 @@ interface HeadOptions {
   type: 'website' | 'article';
   extraMeta?: [string, string][];
   structured: unknown;
+  /** The link-preview image; the site's own by default. */
+  image?: { url: string; alt: string };
 }
 
-function head({ title, description, path, type, extraMeta = [], structured }: HeadOptions): string {
+function head({
+  title,
+  description,
+  path,
+  type,
+  extraMeta = [],
+  structured,
+  image = OG_IMAGE,
+}: HeadOptions): string {
   const url = absolute(path);
   const meta = (attr: 'name' | 'property', key: string, value: string) =>
     `<meta ${attr}="${key}" content="${escapeHtml(value)}" />`;
@@ -83,13 +94,14 @@ function head({ title, description, path, type, extraMeta = [], structured }: He
       meta('property', 'og:locale', 'en_GB'),
       meta('property', 'og:title', title),
       meta('property', 'og:description', description),
-      meta('property', 'og:image', OG_IMAGE.url),
+      meta('property', 'og:image', image.url),
       meta('property', 'og:image:type', 'image/png'),
       meta('property', 'og:image:width', String(OG_IMAGE.width)),
       meta('property', 'og:image:height', String(OG_IMAGE.height)),
-      meta('property', 'og:image:alt', OG_IMAGE.alt),
+      meta('property', 'og:image:alt', image.alt),
       ...extraMeta.map(([k, v]) => meta('property', k, v)),
       meta('name', 'twitter:card', 'summary_large_image'),
+      meta('name', 'twitter:image', image.url),
       '',
       '<!-- Structured data -->',
       jsonLd(structured),
@@ -171,11 +183,13 @@ export function tagHead(tag: Tag, posts: Post[]): string {
 
 export function postHead(post: Post): string {
   const url = absolute(postPath(post.slug));
+  const image = absolute(ogImagePath(post.slug));
   return head({
     title: `${post.title} — ${AUTHOR}`,
     description: post.description,
     path: postPath(post.slug),
     type: 'article',
+    image: { url: image, alt: post.title },
     extraMeta: [
       ['article:published_time', post.date],
       ['article:modified_time', post.date],
@@ -194,7 +208,7 @@ export function postHead(post: Post): string {
       publisher: PERSON,
       mainEntityOfPage: { '@type': 'WebPage', '@id': url },
       url,
-      image: OG_IMAGE.url,
+      image,
       isPartOf: { '@id': BLOG_ID },
       inLanguage: 'en',
       keywords: post.tags.join(', '),

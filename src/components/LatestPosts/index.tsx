@@ -1,29 +1,22 @@
-import { BLOG_PATH, formatDate, postPath, type PostTeaser } from '../../blog/schema';
+import { BLOG_PATH, type LatestCovers, type PostTeaser } from '../../blog/schema';
+import PostCard from '../PostCard';
 import Section from '../Section';
 import styles from './LatestPosts.module.css';
 
 interface Props {
   posts: PostTeaser[];
+  /** Their covers, generated at build time, by slug. */
+  covers: LatestCovers;
 }
 
 /** The newest posts, near the end of the home page. Nothing at all when there are none. */
-export default function LatestPosts({ posts }: Props) {
+export default function LatestPosts({ posts, covers }: Props) {
   if (posts.length === 0) return null;
   return (
     <Section id="blog" title="Latest from the blog">
       <ul className={styles.grid}>
         {posts.map((p) => (
-          <li key={p.slug} className={`${styles.card} reveal`} data-spot>
-            <p className={`label ${styles.date}`}>
-              <time dateTime={p.date}>{formatDate(p.date)}</time>
-            </p>
-            <h3 className={styles.title}>
-              <a href={postPath(p.slug)} className={styles.link}>
-                {p.title}
-              </a>
-            </h3>
-            <p className={styles.text}>{p.description}</p>
-          </li>
+          <PostCard key={p.slug} post={p} art={covers[p.slug]} heading="h3" className="reveal" />
         ))}
       </ul>
       <p className={styles.more}>

@@ -131,11 +131,13 @@ interface BlogLoader {
   BLOG_ENTRY: string;
   loadBlog(): { config: { publishing: boolean }; errors: string[] };
   blogSite(blog: unknown): unknown;
+  latestCovers(blog: unknown): unknown;
 }
 
 /**
  * The blog (content/blog, or BLOG_CONTENT_DIR). The browser bundle gets only
- * the publishing switch and the newest posts (__BLOG_SITE__); the pages
+ * the publishing switch and the newest posts (__BLOG_SITE__), and their covers
+ * (__BLOG_COVERS__); the pages
  * themselves are rendered by scripts/prerender.mjs. A build with invalid
  * content fails here too, not only in `npm run blog:check`. The loader is
  * app code (src/, its own tsconfig), so it is loaded through Vite rather than
@@ -152,7 +154,12 @@ async function readBlog(command: 'build' | 'serve') {
     if (command === 'build') throw new Error(report);
     console.warn(report);
   }
-  return { entry: loader.BLOG_ENTRY, site: loader.blogSite(blog), ...blog };
+  return {
+    entry: loader.BLOG_ENTRY,
+    site: loader.blogSite(blog),
+    covers: loader.latestCovers(blog),
+    ...blog,
+  };
 }
 
 export default defineConfig(async ({ command, isSsrBuild }) => {
@@ -162,6 +169,8 @@ export default defineConfig(async ({ command, isSsrBuild }) => {
     define: {
       __BUILD_DATE__: JSON.stringify(BUILD_DATE),
       __BLOG_SITE__: JSON.stringify(blog.site),
+      // The home page's covers, generated here: only the home page's chunk reads them.
+      __BLOG_COVERS__: JSON.stringify(blog.covers),
     },
     plugins: [react(), preloadDisplayFont(), csp(), stampBuildDate()],
     // Absolute asset URLs: blog pages sit in nested folders (/blog/<slug>/).

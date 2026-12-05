@@ -6,7 +6,8 @@ import {
   fixtureCopy,
   postText,
 } from '../test/blog';
-import { blogSite, contentDir, DEFAULT_CONTENT_DIR, loadBlog } from './load';
+import { blogSite, contentDir, DEFAULT_CONTENT_DIR, latestCovers, loadBlog } from './load';
+import { coverArt } from '../components/PostCover/art';
 
 const TODAY = '2026-11-27';
 
@@ -97,6 +98,13 @@ describe('blogSite', () => {
       'tags',
       'title',
     ]);
+    // Their covers come separately, generated here, keyed by slug.
+    const covers = latestCovers(loadBlog(dir, TODAY));
+    expect(Object.keys(covers)).toEqual(['post-13', 'post-12', 'post-11']);
+    expect(covers['post-13']).toEqual(
+      coverArt({ slug: 'post-13', tags: site.latest[0]?.tags ?? [] }),
+    );
+    expect(latestCovers({ config: { publishing: false, aiNote: true }, posts: [] })).toEqual({});
   });
 
   it('is empty when publishing is off', () => {

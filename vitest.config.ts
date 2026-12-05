@@ -7,6 +7,7 @@ export default defineConfig({
     __BUILD_DATE__: JSON.stringify('2026-01-15'),
     // The blog as the header, footer and home page see it: published, no posts yet.
     __BLOG_SITE__: JSON.stringify({ publishing: true, latest: [] }),
+    __BLOG_COVERS__: JSON.stringify({}),
   },
   test: {
     environment: 'jsdom',

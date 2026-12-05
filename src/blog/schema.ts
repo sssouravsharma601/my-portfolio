@@ -3,6 +3,8 @@
  * bundle: constants and pure helpers only.
  */
 
+import type { Cover } from '../components/PostCover/types';
+
 export const SITE_URL = 'https://souravsharma.in';
 export const AUTHOR = 'Sourav Sharma';
 
@@ -73,6 +75,9 @@ export interface BlogConfig {
 /** What the browser bundle knows about the blog: the header link and the home page cards. */
 export type PostTeaser = Pick<PostMeta, 'slug' | 'title' | 'description' | 'date' | 'tags'>;
 
+/** The home page's posts' covers, generated at build time, by slug. */
+export type LatestCovers = Record<string, Cover>;
+
 export interface BlogSite {
   publishing: boolean;
   latest: PostTeaser[];
@@ -86,6 +91,8 @@ export const BLOG_PATH = '/blog/';
 export const FEED_PATH = '/blog/feed.xml';
 export const postPath = (slug: string): string => `/blog/${slug}/`;
 export const tagPath = (tag: Tag): string => `/blog/tag/${tagSlug(tag)}/`;
+/** A post's link-preview image (blog/og.ts), next to its page. */
+export const ogImagePath = (slug: string): string => `${postPath(slug)}og.png`;
 export const absolute = (path: string): string => `${SITE_URL}${path}`;
 
 /** A link that leaves the site, so it gets rel="noopener noreferrer". */

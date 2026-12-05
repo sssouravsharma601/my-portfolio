@@ -12,6 +12,7 @@ import Footer from './components/Footer';
 import LatestPosts from './components/LatestPosts';
 import { useSpotlight } from './hooks/useSpotlight';
 import { blogSite } from './blog/site';
+import { latestCovers } from './blog/covers';
 import { bustFrames } from './utils/frameGuard';
 import './styles/globals.css';
 
@@ -33,7 +34,7 @@ export default function App() {
           <CaseStudies />
           <Experience />
           <Skills />
-          <LatestPosts posts={blogSite.latest} />
+          <LatestPosts posts={blogSite.latest} covers={latestCovers} />
           <Contact />
         </main>
         <Footer />

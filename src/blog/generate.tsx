@@ -10,8 +10,9 @@ import BlogHeader from './BlogHeader';
 import styles from './Blog.module.css';
 import { rss, sitemapEntries } from './feed';
 import { listHead, postHead, tagHead } from './head';
+import { ogSvg } from './og';
 import { ListPage, PostPage } from './pages';
-import { TAGS, tagSlug, type BlogConfig, type Post } from './schema';
+import { ogImagePath, TAGS, tagSlug, type BlogConfig, type Post } from './schema';
 import type { Shell } from './shell';
 
 export interface GeneratedFile {
@@ -29,14 +30,23 @@ export interface GenerateOptions {
   buildDate: string;
 }
 
+/** An image to rasterise: SVG source, PNG target. */
+export interface GeneratedImage {
+  /** Relative to dist/. */
+  path: string;
+  svg: string;
+}
+
 export interface Generated {
   files: GeneratedFile[];
+  /** Each post's link-preview image (blog/og.ts), for scripts/prerender.mjs to rasterise. */
+  images: GeneratedImage[];
   /** <url> entries to add to sitemap.xml. */
   sitemap: string;
 }
 
 export function generateBlog({ config, posts, shell, buildDate }: GenerateOptions): Generated {
-  if (!config.publishing) return { files: [], sitemap: '' };
+  if (!config.publishing) return { files: [], images: [], sitemap: '' };
 
   // The header is hydrated by blog/client.tsx, so it is rendered the same way
   // as the home page; the rest of a blog page is plain static markup.
@@ -86,5 +96,9 @@ export function generateBlog({ config, posts, shell, buildDate }: GenerateOption
   });
 
   files.push({ path: 'blog/feed.xml', content: rss(posts, buildDate) });
-  return { files, sitemap: sitemapEntries(posts, buildDate) };
+  const images = posts.map((post) => ({
+    path: ogImagePath(post.slug).slice(1),
+    svg: ogSvg(post),
+  }));
+  return { files, images, sitemap: sitemapEntries(posts, buildDate) };
 }
