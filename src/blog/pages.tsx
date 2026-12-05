@@ -5,7 +5,6 @@
 import {
   AUTHOR,
   BLOG_PATH,
-  FEED_PATH,
   formatDate,
   hostOf,
   isExternal,
@@ -64,10 +63,7 @@ export function ListPage({ posts, tags, tag }: ListProps) {
         <p className={styles.intro}>
           {tag
             ? `${posts.length} ${posts.length === 1 ? 'post' : 'posts'} tagged ${tag}.`
-            : 'Short, sourced notes on the web platform, frontend engineering and the ideas around them.'}{' '}
-          <a className="link" href={FEED_PATH}>
-            RSS feed
-          </a>
+            : 'Short, sourced notes on the web platform, frontend engineering and the ideas around them.'}
         </p>
       </header>
 

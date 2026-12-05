@@ -1,5 +1,5 @@
 import { blogSite } from '../../blog/site';
-import { BLOG_PATH } from '../../blog/schema';
+import { BLOG_PATH, FEED_PATH } from '../../blog/schema';
 import { profile } from '../../data/profile';
 import { useNow } from '../../hooks/useNow';
 import styles from './Footer.module.css';
@@ -17,6 +17,10 @@ export default function Footer() {
             <p>
               <a className="link" href={BLOG_PATH}>
                 Blog
+              </a>
+              {' · '}
+              <a className="link" href={FEED_PATH} type="application/rss+xml">
+                RSS
               </a>
             </p>
           )}
