@@ -1,4 +1,5 @@
 import { BLOG_PATH, type LatestCovers, type PostTeaser } from '../../blog/schema';
+import { ArrowRight } from '../Icons';
 import PostCard from '../PostCard';
 import Section from '../Section';
 import styles from './LatestPosts.module.css';
@@ -20,8 +21,9 @@ export default function LatestPosts({ posts, covers }: Props) {
         ))}
       </ul>
       <p className={styles.more}>
-        <a className="link" href={BLOG_PATH}>
-          All posts
+        <a className="go-link" href={BLOG_PATH}>
+          <span>All posts</span>
+          <ArrowRight size={15} />
         </a>
       </p>
     </Section>

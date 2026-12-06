@@ -24,6 +24,10 @@
   --accent-soft: rgba(75, 91, 212, 0.1);
   /* Accent for small text on the page background. */
   --accent-text: #3f4ec2;
+  /* A text link's resting underline: the accent, faded. */
+  --link-line: rgba(63, 78, 194, 0.32);
+  /* A visited link: the accent, a little quieter and warmer. */
+  --accent-visited: #5a4aa6;
   --on-accent: #ffffff;
   --string: #8a4a06;
   --danger: #b3261e;
@@ -58,6 +62,8 @@
   --accent: #5a6ae0;
   --accent-soft: rgba(125, 139, 240, 0.16);
   --accent-text: #a5b0ff;
+  --link-line: rgba(165, 176, 255, 0.36);
+  --accent-visited: #bcb0f2;
   --on-accent: #ffffff;
   --string: #e2ab72;
   --danger: #ff8f7a;
@@ -186,15 +192,61 @@ section[tabindex="-1"]:focus {
   line-height: 1.35;
 }
 
+/* A text link: accent ink and a soft underline that firms up on hover. */
 .link {
   color: var(--accent-text);
-  text-decoration: underline;
+  text-decoration-line: underline;
   text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
+  text-decoration-color: var(--link-line);
+  text-underline-offset: 0.22em;
+  transition: text-decoration-color 0.2s ease;
 }
 
-.link:hover {
-  text-decoration-color: var(--accent);
+.link:hover,
+.link:focus-visible {
+  text-decoration-color: currentColor;
+}
+
+/* A link that goes somewhere on the site: a label and a small arrow that
+   leans the way it goes on hover. data-dir="back" or "up" turns the lean. */
+.go-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  color: var(--accent-text);
+  font-weight: 500;
+}
+
+.go-link > svg {
+  flex: none;
+  transition: transform 0.35s var(--ease-out);
+}
+
+.go-link > span {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: transparent;
+  text-underline-offset: 0.22em;
+  transition: text-decoration-color 0.2s ease;
+}
+
+.go-link:hover > span,
+.go-link:focus-visible > span {
+  text-decoration-color: var(--link-line);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .go-link:hover > svg {
+    transform: translateX(3px);
+  }
+
+  .go-link[data-dir="back"]:hover > svg {
+    transform: translateX(-3px);
+  }
+
+  .go-link[data-dir="up"]:hover > svg {
+    transform: translateY(-3px);
+  }
 }
 
 .skip-link {

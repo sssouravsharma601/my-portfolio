@@ -124,6 +124,17 @@
   color: var(--accent-text);
 }
 
+.links a svg {
+  flex: none;
+  transition: transform 0.35s var(--ease-out);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .links a:hover svg {
+    transform: translate(2px, -2px);
+  }
+}
+
 /* The résumé download is a button, so it needs the link row's shape spelled out. */
 .links button {
   width: 100%;

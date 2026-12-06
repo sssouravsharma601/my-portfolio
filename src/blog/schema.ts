@@ -104,6 +104,25 @@ export function isExternal(href: string): boolean {
   }
 }
 
+/**
+ * A web page on another site: an http(s) URL whose host is not
+ * souravsharma.in (or one of its subdomains). These get the "leaves the site"
+ * arrow; relative links, this site's own absolute URLs and other schemes
+ * (mailto:, tel:) do not.
+ */
+export function isOffsite(href: string): boolean {
+  let url: URL;
+  try {
+    url = new URL(href);
+  } catch {
+    return false;
+  }
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return false;
+  const own = new URL(SITE_URL).hostname;
+  const host = url.hostname.toLowerCase();
+  return host !== own && !host.endsWith(`.${own}`);
+}
+
 /** "https://www.example.com/a/b" → "example.com" */
 export function hostOf(url: string): string {
   try {

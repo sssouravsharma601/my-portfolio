@@ -78,6 +78,8 @@ describe('generateBlog', () => {
     expect(d.querySelector('main')?.textContent).toContain('2 min read');
     expect(d.querySelector('main')?.textContent).toContain(AI_NOTE);
     expect(d.querySelectorAll('#sources + ol li')).toHaveLength(3);
+    // Each source is one card, one link.
+    expect(d.querySelectorAll('#sources + ol li > a:only-child')).toHaveLength(3);
     // One post: nothing before or after it.
     expect(d.querySelector('nav[aria-label="More posts"]')).toBeNull();
     expect(d.querySelector('main a[href="/blog/"]')).not.toBeNull();
@@ -178,7 +180,7 @@ describe('generateBlog', () => {
 
     const middle = out.doc('blog/gutenberg-and-the-cost-of-a-copy/index.html');
     // The banner and the previous / next links each have a cover.
-    expect(middle.querySelectorAll('main svg[aria-hidden="true"]')).toHaveLength(3);
+    expect(middle.querySelectorAll('main svg[aria-hidden="true"][data-motif]')).toHaveLength(3);
     expect(middle.querySelector('a[rel="prev"]')?.getAttribute('href')).toBe(
       '/blog/prerendering-react-without-a-framework/',
     );
