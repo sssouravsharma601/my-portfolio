@@ -80,22 +80,9 @@
 }
 
 .caseLink {
-  display: inline-flex;
-  align-items: center;
   min-height: 44px;
   margin-top: 2px;
-  color: var(--accent-text);
   font-size: 0.9375rem;
-}
-
-.caseLink::after {
-  content: " ↑";
-  white-space: pre;
-}
-
-.caseLink:hover {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
 }
 
 .highlights {

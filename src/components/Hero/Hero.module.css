@@ -138,7 +138,18 @@
 
 .secondary:hover {
   text-decoration: underline;
-  text-underline-offset: 0.2em;
+  text-decoration-color: var(--link-line);
+  text-underline-offset: 0.22em;
+}
+
+.secondary svg {
+  transition: transform 0.35s var(--ease-out);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .secondary:hover svg {
+    transform: translate(2px, -2px);
+  }
 }
 
 .status {

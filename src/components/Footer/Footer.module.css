@@ -4,7 +4,7 @@
 }
 
 .inner {
-  padding-block: 20px;
+  padding-block: 12px;
 }
 
 .row {
@@ -12,15 +12,107 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 4px 24px;
+  gap: 0 24px;
   font-size: 0.8125rem;
   color: var(--ink-3);
 }
 
-.row :global(.link) {
+.links {
+  display: flex;
+  gap: 2px;
+  margin-inline: -10px;
+}
+
+.colophon {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 6px;
+}
+
+/* The pill's padding hangs outside the row, so the label lines up with the page edge. */
+.colophon .link {
+  margin-right: -10px;
+}
+
+/* An icon and a label, with a quiet pill behind them on hover. The pill is
+   drawn inside a 44px-tall target. */
+.link {
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
+  gap: 6px;
   min-height: 44px;
+  padding-inline: 10px;
+  font-weight: 500;
+  color: var(--ink-2);
+  transition: color 0.2s ease;
+}
+
+.link::before {
+  content: "";
+  position: absolute;
+  inset: 7px 0;
+  z-index: -1;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  opacity: 0;
+  transform: scale(0.94);
+  transition:
+    opacity 0.2s ease,
+    transform 0.3s var(--ease-out);
+}
+
+.link:hover {
+  color: var(--ink);
+}
+
+.link:hover::before {
+  opacity: 1;
+  transform: none;
+}
+
+.link:focus-visible {
+  outline-offset: -4px;
+  border-radius: 999px;
+}
+
+.icon {
+  display: inline-grid;
+  color: var(--ink-3);
+  transition:
+    color 0.2s ease,
+    transform 0.3s var(--ease-out);
+}
+
+.link:hover .icon {
+  color: var(--accent-text);
+}
+
+.link[data-tone="rss"]:hover .icon {
+  color: var(--string);
+}
+
+.link[data-tone="code"]:hover .icon {
+  color: var(--ink);
+}
+
+.out {
+  color: var(--ink-3);
+  transition: transform 0.3s var(--ease-out);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .link:hover .out {
+    transform: translate(1.5px, -1.5px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .link::before {
+    transform: none;
+  }
 }
 
 @media print {

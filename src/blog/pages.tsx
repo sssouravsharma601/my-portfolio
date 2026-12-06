@@ -2,21 +2,13 @@
  * The markup of the blog pages: the list, a tag's list and a post. Rendered
  * to static HTML at build time (blog/generate.tsx); never hydrated.
  */
-import {
-  AUTHOR,
-  BLOG_PATH,
-  formatDate,
-  hostOf,
-  isExternal,
-  postPath,
-  tagPath,
-  type Post,
-  type Tag,
-} from './schema';
+import { AUTHOR, BLOG_PATH, formatDate, postPath, tagPath, type Post, type Tag } from './schema';
+import { ArrowLeft, ArrowRight, ChevronLeft } from '../components/Icons';
 import PostCard from '../components/PostCard';
 import PostCover, { TagDot } from '../components/PostCover';
 import { coverArt } from '../components/PostCover/art';
 import styles from './Blog.module.css';
+import { Sources } from './Sources';
 
 export const AI_NOTE = 'Researched and drafted with AI from the linked sources.';
 export const EMPTY_STATE = 'First posts coming soon.';
@@ -39,6 +31,16 @@ function Tags({ tags, current }: { tags: Tag[]; current?: Tag }) {
   );
 }
 
+/** Back up to the blog, from a tag's page or a post. */
+function Crumb() {
+  return (
+    <a href={BLOG_PATH} className={`go-link ${styles.crumb}`} data-dir="back">
+      <ChevronLeft size={14} />
+      <span>Blog</span>
+    </a>
+  );
+}
+
 interface ListProps {
   /** The posts to show, newest first. */
   posts: Post[];
@@ -54,9 +56,7 @@ export function ListPage({ posts, tags, tag }: ListProps) {
       <header className={styles.head}>
         {tag ? (
           <p className={`label ${styles.kicker}`}>
-            <a href={BLOG_PATH} className={styles.crumb}>
-              Blog
-            </a>
+            <Crumb />
           </p>
         ) : null}
         <h1 className={styles.title}>{tag ?? 'Blog'}</h1>
@@ -126,9 +126,7 @@ export function PostPage({ post, previous, next, aiNote }: PostProps) {
       <article className={styles.article} aria-labelledby="post-title">
         <header className={styles.postHead}>
           <p className={`label ${styles.kicker}`}>
-            <a href={BLOG_PATH} className={styles.crumb}>
-              Blog
-            </a>
+            <Crumb />
           </p>
           <h1 id="post-title" className={styles.postTitle}>
             {post.title}
@@ -153,25 +151,7 @@ export function PostPage({ post, previous, next, aiNote }: PostProps) {
 
         <div className={styles.prose} dangerouslySetInnerHTML={{ __html: post.html }} />
 
-        <section className={styles.sources} aria-labelledby="sources">
-          <h2 id="sources" className={styles.sourcesTitle}>
-            Sources
-          </h2>
-          <ol>
-            {post.sources.map((s) => (
-              <li key={s.url}>
-                <a
-                  className="link"
-                  href={s.url}
-                  rel={isExternal(s.url) ? 'noopener noreferrer' : undefined}
-                >
-                  {s.title}
-                </a>{' '}
-                <span className={styles.host}>{hostOf(s.url)}</span>
-              </li>
-            ))}
-          </ol>
-        </section>
+        <Sources sources={post.sources} />
       </article>
 
       {(previous ?? next) && (
@@ -182,7 +162,10 @@ export function PostPage({ post, previous, next, aiNote }: PostProps) {
                 <PostCover slug={previous.slug} tags={previous.tags} />
               </span>
               <span className={styles.pagerText}>
-                <span className={`label ${styles.pagerLabel}`}>Previous</span>
+                <span className={`label ${styles.pagerLabel}`}>
+                  <ArrowLeft size={13} className={styles.pagerArrow} />
+                  Previous
+                </span>
                 <span className={styles.pagerTitle}>{previous.title}</span>
               </span>
             </a>
@@ -198,7 +181,10 @@ export function PostPage({ post, previous, next, aiNote }: PostProps) {
                 <PostCover slug={next.slug} tags={next.tags} />
               </span>
               <span className={styles.pagerText}>
-                <span className={`label ${styles.pagerLabel}`}>Next</span>
+                <span className={`label ${styles.pagerLabel}`}>
+                  Next
+                  <ArrowRight size={13} className={styles.pagerArrow} />
+                </span>
                 <span className={styles.pagerTitle}>{next.title}</span>
               </span>
             </a>
@@ -206,8 +192,9 @@ export function PostPage({ post, previous, next, aiNote }: PostProps) {
         </nav>
       )}
       <p className={styles.back}>
-        <a className="link" href={BLOG_PATH}>
-          All posts
+        <a className="go-link" href={BLOG_PATH} data-dir="back">
+          <ArrowLeft size={15} />
+          <span>All posts</span>
         </a>
       </p>
     </main>

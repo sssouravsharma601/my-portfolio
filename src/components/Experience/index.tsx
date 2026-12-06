@@ -2,6 +2,7 @@ import { caseStudies, roles } from '../../data/profile';
 import { useNow } from '../../hooks/useNow';
 import { formatDuration, formatYearMonth } from '../../utils/date';
 import type { Role } from '../../types';
+import { ArrowUp } from '../Icons';
 import Section from '../Section';
 import styles from './Experience.module.css';
 
@@ -44,8 +45,9 @@ function RoleItem({ role: r, now }: { role: Role; now: Date }) {
         <p className={styles.title}>{r.title}</p>
         <p className={styles.summary}>{r.summary}</p>
         {caseIds.has(r.id) && (
-          <a href={`#case-${r.id}`} className={`label ${styles.caseLink}`}>
-            Read the case study
+          <a href={`#case-${r.id}`} className={`label go-link ${styles.caseLink}`} data-dir="up">
+            <span>Read the case study</span>
+            <ArrowUp size={14} />
           </a>
         )}
         <ul className={styles.highlights}>
