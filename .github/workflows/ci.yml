@@ -96,6 +96,7 @@ jobs:
     if: github.ref == 'refs/heads/main' && contains(fromJSON('["push", "schedule", "workflow_dispatch"]'), github.event_name)
 
     permissions:
+      actions: read
       contents: read
       pages: write
       id-token: write
@@ -113,6 +114,27 @@ jobs:
 
       - name: Check hidden files survived the hand-off
         run: test -s dist/.well-known/security.txt
+
+      # While the repository's Pages source is "Deploy from a branch", GitHub
+      # also publishes the raw main branch ("pages build and deployment") on
+      # every push. Whichever deployment lands last is what visitors get, so
+      # wait for that build to finish before deploying the real site.
+      - name: Wait for GitHub's branch build to finish
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          for i in $(seq 1 30); do
+            state=$(gh api "repos/$REPO/actions/runs?head_sha=$SHA&per_page=50" \
+              --jq '[.workflow_runs[] | select(.name == "pages build and deployment") | .status] | first // "none"')
+            echo "branch build: $state"
+            if [ "$state" = completed ]; then exit 0; fi
+            if [ "$state" = none ] && [ "$i" -ge 6 ]; then exit 0; fi
+            sleep 10
+          done
+          echo "Branch build still running after 5 minutes; deploying anyway."
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
@@ -141,3 +163,34 @@ jobs:
         id: deployment_retry
         if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+      # Make sure visitors get the built site and not the raw branch: the
+      # live home page must reference this build's main script.
+      - name: Check the live site serves this build
+        id: live
+        run: |
+          expected=$(grep -o '/assets/index-[^"]*\.js' dist/index.html | head -1)
+          echo "expected script: $expected"
+          for i in $(seq 1 12); do
+            sleep 15
+            if curl -fsS "https://souravsharma.in/?deploy-check=$GITHUB_RUN_ID-$i" | grep -qF "$expected"; then
+              echo "stale=false" >> "$GITHUB_OUTPUT"; exit 0
+            fi
+          done
+          echo "stale=true" >> "$GITHUB_OUTPUT"
+
+      - name: Deploy again if the branch build overwrote the site
+        id: deployment_again
+        if: steps.live.outputs.stale == 'true'
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+      - name: Confirm the live site after redeploying
+        if: steps.live.outputs.stale == 'true'
+        run: |
+          expected=$(grep -o '/assets/index-[^"]*\.js' dist/index.html | head -1)
+          for i in $(seq 1 12); do
+            sleep 15
+            curl -fsS "https://souravsharma.in/?deploy-check=$GITHUB_RUN_ID-r$i" | grep -qF "$expected" && exit 0
+          done
+          echo "::error::The live site still does not serve this build. Set Settings > Pages > Source to GitHub Actions."
+          exit 1
