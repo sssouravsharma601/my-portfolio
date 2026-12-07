@@ -121,7 +121,7 @@ describe('generateBlog', () => {
     // The frame: the built head is kept, the home page's own head and script are not.
     expect(html).toContain('<meta name="theme-color" content="#ffffff" />');
     expect(html).toContain("localStorage.getItem('ss_theme')");
-    expect(html).toContain('<link rel="icon" href="/favicon.svg"');
+    expect(html).toContain('<link rel="icon" href="/favicon.ico"');
     expect(html).toContain('<script type="module" crossorigin src="/assets/blog-abc.js"></script>');
     expect(html).toContain('<link rel="modulepreload" crossorigin href="/assets/react-abc.js">');
     expect(html).not.toContain('/src/main.tsx');
