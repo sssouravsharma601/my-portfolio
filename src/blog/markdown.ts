@@ -11,9 +11,7 @@
  * A link to another site ends in a small arrow (an inline SVG, hidden from
  * assistive technology) that is kept on the same line as the link's last word.
  */
-import MarkdownIt from 'markdown-it';
-import type Token from 'markdown-it/lib/token.mjs';
-import type StateCore from 'markdown-it/lib/rules_core/state_core.mjs';
+import MarkdownIt, { type StateCore, type Token } from 'markdown-it';
 import { isExternal, isOffsite } from './schema';
 
 /** Ids the page itself uses; a heading never takes one of these. */
@@ -32,6 +30,12 @@ export function slugify(text: string): string {
   );
 }
 
+/**
+ * An attribute as a string. markdown-it 15 types attribute values as
+ * `string | number`; the parser only ever stores strings.
+ */
+const attr = (token: Token, name: string): string => String(token.attrGet(name) ?? '');
+
 const inlineText = (token: Token | undefined): string =>
   (token?.children ?? [])
     .filter((c) => c.type === 'text' || c.type === 'code_inline')
@@ -45,7 +49,7 @@ function walk(tokens: Token[], visit: (t: Token) => void): void {
   }
 }
 
-function create(): MarkdownIt {
+function create() {
   const md = new MarkdownIt({ html: false, linkify: false, typographer: true });
   md.disable(['image']);
 
@@ -72,7 +76,7 @@ function create(): MarkdownIt {
       const style = t.attrGet('style');
       if (style === null) return;
       t.attrs = t.attrs.filter(([name]) => name !== 'style');
-      const align = /text-align:\s*(left|center|right)/.exec(style)?.[1];
+      const align = /text-align:\s*(left|center|right)/.exec(String(style))?.[1];
       if (align) t.attrJoin('class', `align-${align}`);
     });
   });
@@ -86,7 +90,7 @@ function create(): MarkdownIt {
   const renderLink = md.renderer.rules['link_open'];
   md.renderer.rules['link_open'] = (tokens, idx, options, env, self) => {
     const token = tokens[idx];
-    if (token && isExternal(token.attrGet('href') ?? '')) {
+    if (token && isExternal(attr(token, 'href'))) {
       token.attrSet('rel', 'noopener noreferrer');
     }
     return renderLink
@@ -125,7 +129,7 @@ function markOffsite(state: StateCore, children: Token[]): void {
 
   for (let i = 0; i < children.length; i++) {
     const open = children[i];
-    if (open?.type !== 'link_open' || !isOffsite(open.attrGet('href') ?? '')) continue;
+    if (open?.type !== 'link_open' || !isOffsite(attr(open, 'href'))) continue;
     open.attrJoin('class', 'external');
     let close = i + 1;
     while (close < children.length && children[close]?.type !== 'link_close') close++;
@@ -178,7 +182,7 @@ export function renderMarkdown(source: string): string {
 export function linkTargets(source: string): string[] {
   const hrefs: string[] = [];
   walk(md.parse(source, {}), (t) => {
-    if (t.type === 'link_open') hrefs.push(t.attrGet('href') ?? '');
+    if (t.type === 'link_open') hrefs.push(attr(t, 'href'));
   });
   return hrefs;
 }
