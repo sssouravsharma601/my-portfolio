@@ -49,12 +49,6 @@ export default function Contact() {
                   <ArrowUpRight size={18} />
                 </a>
               </li>
-              <li>
-                <a href={profile.phone.href}>
-                  <span>{profile.phone.display}</span>
-                  <ArrowUpRight size={18} />
-                </a>
-              </li>
             </ul>
           </div>
 

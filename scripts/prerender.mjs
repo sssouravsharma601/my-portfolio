@@ -28,7 +28,7 @@ await build({
   build: { ssr: 'src/entry-server.tsx', outDir: ssrDir, emptyOutDir: true },
 });
 
-const { render, years, prerenderBlog } = await import(
+const { render, years, prerenderBlog, buildResume } = await import(
   pathToFileURL(resolve(ssrDir, 'entry-server.js')).href
 );
 const html = await readFile(htmlPath, 'utf8');
@@ -50,6 +50,11 @@ await writeFile(
   htmlPath,
   blog.home(html.replaceAll(YEARS, String(years())).replace(MOUNT, `<div id="root">${app}</div>`)),
 );
+
+// A fixed address for the résumé (/resume.pdf), to link from applications and
+// for crawlers. The button on the page still builds a fresh copy on the day;
+// this one is as of the build, and the monthly CI build keeps it current.
+await writeFile(resolve(distDir, 'resume.pdf'), buildResume(new Date()));
 
 for (const file of blog.files) {
   const path = resolve(distDir, file.path);
