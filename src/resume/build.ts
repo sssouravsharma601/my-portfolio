@@ -25,7 +25,8 @@ export function summary(years: number): string {
   return (
     `Senior frontend engineer in Dubai with ${years}+ years of experience, mostly in React and TypeScript. ` +
     'I build frontends for complicated systems: a UAE bank’s decision management system, live classes for millions of students, a launch-day checkout. ' +
-    'I lead four engineers across frontend and backend today, and led five frontend engineers at BYJU’S.'
+    'I lead four engineers across frontend and backend today, and led five frontend engineers at BYJU’S. ' +
+    'Open to senior frontend roles in the Netherlands, the UK or Germany, relocating with visa sponsorship.'
   );
 }
 

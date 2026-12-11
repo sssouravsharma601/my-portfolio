@@ -4,4 +4,8 @@
     <loc>https://souravsharma.in/</loc>
     <lastmod>{{buildDate}}</lastmod>
   </url>
+  <url>
+    <loc>https://souravsharma.in/resume.pdf</loc>
+    <lastmod>{{buildDate}}</lastmod>
+  </url>
 </urlset>

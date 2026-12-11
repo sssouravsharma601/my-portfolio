@@ -11,13 +11,13 @@ export const profile = {
   phone: { display: '+971 58 985 0644', href: 'tel:+971589850644' },
   linkedin: 'https://www.linkedin.com/in/sssouravsharma601/',
   github: 'https://github.com/sssouravsharma601',
-  availability: 'Open to senior roles · 30 days’ notice',
+  availability: 'Open to senior roles in Europe · 30 days’ notice',
 } as const;
 
 /** The questions a recruiter asks first, answered up front. */
 export const hiring: { label: string; value: string }[] = [
   { label: 'Roles', value: 'Senior Frontend Engineer, Senior Software Engineer' },
-  { label: 'Location', value: 'Dubai, UAE (UTC+4)' },
+  { label: 'Location', value: 'Dubai, UAE (UTC+4), relocating to Europe' },
   { label: 'Work mode', value: 'On-site only' },
   { label: 'Notice period', value: '30 days' },
   {
@@ -25,7 +25,10 @@ export const hiring: { label: string; value: string }[] = [
     value:
       'Employer-sponsored UAE residence visa. A new employer would need to transfer it or sponsor a new one.',
   },
-  { label: 'Relocation', value: 'Open to relocating abroad with visa sponsorship' },
+  {
+    label: 'Relocation',
+    value: 'Relocating to the Netherlands, the UK or Germany with visa sponsorship',
+  },
 ];
 
 export const roles: Role[] = [

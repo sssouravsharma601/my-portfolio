@@ -45,6 +45,7 @@ The "Résumé" button builds a PDF in the visitor's browser at the moment they p
 - The `<h1>` is the name; the title leads with it.
 - JSON-LD `Person` + `ProfilePage` + `WebSite` in `index.html`, with `sameAs` pointing at LinkedIn and GitHub.
 - `robots.txt`, `sitemap.xml`, canonical URL, Open Graph image.
+- A static copy of the résumé at `/resume.pdf`, written by `scripts/prerender.mjs` as of the build day, so it has a fixed address to link from applications and is listed in `sitemap.xml`.
 
 `dateModified` in the JSON-LD (`index.html`) and `lastmod` in `public/sitemap.xml` are `{{buildDate}}` placeholders, stamped with the build day (UTC) by `vite.config.ts`.
 
